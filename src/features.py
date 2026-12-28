@@ -1,0 +1,27 @@
+import librosa
+import numpy as np
+
+SR = 22050  # sample rate used for every clip
+
+
+def extract_mfcc(path, n_mfcc=20):
+    """Load a clip and summarise it as a fixed list of 40 numbers."""
+    y, sr = librosa.load(path, sr=SR)
+
+    # 20 MFCC values for every time step -> shape (20, ~216)
+    mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=n_mfcc)
+
+    # Average and spread of each MFCC over time -> 20 + 20 = 40 numbers
+    means = mfcc.mean(axis=1)
+    stds = mfcc.std(axis=1)
+    return np.concatenate([means, stds])
+
+
+if __name__ == "__main__":
+    from dataset import load_metadata
+
+    clip = load_metadata()[0]
+    feats = extract_mfcc(clip["path"])
+    print("Clip:", clip["category"])
+    print("Feature vector shape:", feats.shape)
+    print("First 5 numbers:", feats[:5])
