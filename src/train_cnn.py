@@ -6,7 +6,7 @@ from dataset import PROJECT_DIR
 from model import AnimalCNN
 
 TEST_FOLD = 5
-EPOCHS = 30
+EPOCHS = 60
 BATCH_SIZE = 16
 LEARNING_RATE = 0.001
 
