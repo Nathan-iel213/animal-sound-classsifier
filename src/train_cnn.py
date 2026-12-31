@@ -12,6 +12,27 @@ LEARNING_RATE = 0.001
 
 torch.manual_seed(42)  # same random start every run, so results are repeatable
 
+
+def augment(xb):
+    """Randomly shift and mask each spectrogram in a batch."""
+    xb = xb.clone()   # work on a copy, don't change the original data
+    for i in range(len(xb)):
+        # 1. Time shift: slide left/right by up to 50 time steps
+        shift = torch.randint(-50, 51, (1,)).item()
+        xb[i] = torch.roll(xb[i], shifts=shift, dims=2)
+
+        # 2. Frequency mask: hide a random band of up to 15 rows
+        f = torch.randint(0, 16, (1,)).item()
+        f0 = torch.randint(0, 128 - f, (1,)).item()
+        xb[i, :, f0:f0 + f, :] = 0
+
+        # 3. Time mask: hide a random stretch of up to 29 columns
+        t = torch.randint(0, 30, (1,)).item()
+        t0 = torch.randint(0, 216 - t, (1,)).item()
+        xb[i, :, :, t0:t0 + t] = 0
+    return xb
+
+
 # 1. Load the cached spectrograms
 data = np.load(PROJECT_DIR / "data" / "melspecs.npz")
 X, y, folds = data["X"], data["y"], data["folds"]
@@ -46,6 +67,7 @@ for epoch in range(1, EPOCHS + 1):
     model.train()
     total_loss = 0.0
     for xb, yb in train_loader:          # one batch of 16 clips at a time
+        xb = augment(xb)                 # random variation each time
         optimizer.zero_grad()            # clear the previous batch's nudges
         scores = model(xb)               # forward pass: predictions
         loss = loss_fn(scores, yb)       # how wrong were they?
