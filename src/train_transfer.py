@@ -9,8 +9,7 @@ from dataset import ANIMALS, PROJECT_DIR
 # Load the cached AST embeddings
 data = np.load(PROJECT_DIR / "data" / "ast_embeddings.npz")
 X, y, folds = data["X"], data["y"], data["folds"]   # X shape (400, 768)
-# SANITY CHECK: shuffle the labels so they're meaningless
-y = np.random.default_rng(0).permutation(y)
+
 
 all_true, all_pred = [], []
 fold_scores = []
