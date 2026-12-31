@@ -25,3 +25,10 @@ if __name__ == "__main__":
     print("Clip:", clip["category"])
     print("Feature vector shape:", feats.shape)
     print("First 5 numbers:", feats[:5])
+
+
+def extract_melspec(path, n_mels=128):
+    """Load a clip and return its mel spectrogram in decibels, shape (128, 216)."""
+    y, sr = librosa.load(path, sr=SR)
+    mel = librosa.feature.melspectrogram(y=y, sr=sr, n_mels=n_mels)
+    return librosa.power_to_db(mel, ref=np.max)
